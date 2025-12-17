@@ -1,0 +1,23 @@
+trigger: none
+
+pool: my agent pool
+
+variables: 
+- group: variable group
+- name: work
+
+
+steps:
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    workingDirectory: 'work/environments/dev'
+    backendServiceArm: 'todo-service-connection'
+    backendAzureRmStorageAccountName: 'todostorageaccount001'
+    backendAzureRmContainerName: 'todocontainer'
+    backendAzureRmKey: 'terraform.tfstate'

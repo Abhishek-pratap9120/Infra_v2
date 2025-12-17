@@ -1,0 +1,60 @@
+trigger: none
+#  branches:
+#   include:
+#    - main
+#    - feature/**
+#   exclude:
+#     - shahi/** 
+
+pool: Azure Pipelines
+
+parameters:
+- name: env
+  displayName: env
+  type: string
+  default: prod
+  values: 
+   - dev
+   - prod
+   - qa
+
+jobs:
+ - job: TerraformBuild
+   displayName: TerraformBuild
+   steps:
+    - task: TerraformInstaller@1
+      displayName: TerraformInstall
+      inputs:
+        terraformVersion: 'latest'
+
+    - task: TerraformTask@5
+      displayName: TerraformFmt
+      inputs:
+        provider: 'azurerm'
+        command: 'custom'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/env/${{ parameters.env }}'
+        outputTo: 'console'
+        customCommand: 'fmt'
+        environmentServiceNameAzureRM: 'infra-connection'
+
+    - task: TerraformTask@5
+      displayName: TerraformInit
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        workingDirectory: '$(System.DefaultWorkingDirectory)/env/${{ parameters.env }}'
+        backendServiceArm: 'infra-connection'
+        backendAzureRmStorageAccountName: 'statefile9120'
+        backendAzureRmContainerName: 'statefile'
+        backendAzureRmKey: '${{ parameters.env }}.terraform.tfstate'
+
+#  - job: ManualValidation
+#    displayName: Manualvaildation
+#    dependsOn: TerraformBuild 
+#    pool: server  
+#    steps:
+#    - task: ManualValidation@1
+#      inputs:
+#        notifyUsers: 'abhi911387@gmail.com'
+#        approvers: 'abhi911387@gmail.com'
+#        instructions: 'Please approve kr de'
